@@ -1255,6 +1255,73 @@ textarea.ui-control { padding: 11px 13px; resize: vertical; line-height: 1.45; }
 .cycle-products label small { color: var(--muted); font-size: 12px; }
 .cycle-products .ui-control { min-height: 40px; font-size: 14px; }
 .cycle-products-empty { display: block !important; color: var(--muted); font-size: 13px; }
+/* Menu order of the cycle: one row per product, moved by dragging or with the arrows. */
+.cycle-order {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.cycle-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 16px;
+}
+.cycle-order-head h4 { margin: 0; font-size: 15px; font-weight: 700; }
+.cycle-order-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cycle-order-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cycle-order-list li {
+  display: grid;
+  grid-template-columns: 22px 28px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.cycle-order-list li .catalog-grip { cursor: grab; }
+.cycle-order-list li.is-dragging { opacity: .45; }
+.cycle-order-list li.is-over { box-shadow: inset 0 3px 0 var(--brand); }
+.cycle-order-position {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cream);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cycle-order-name {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.cycle-order-name strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cycle-order-name small { color: var(--muted); font-size: 12px; }
+.cycle-order-moves { display: flex; gap: 2px; }
+.cycle-order-moves .icon-button { width: 36px; height: 36px; }
+.cycle-order-moves .icon-button:disabled { cursor: not-allowed; opacity: .3; }
 .cycle-summary { position: sticky; top: 0; display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .cycle-summary h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
 .cycle-summary h3 svg { color: var(--brand); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Lock, Search, Store, Truck, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarClock, GripVertical, Lock, Search, Store, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -10,6 +10,7 @@ import { TimeSelect } from "@/components/ui/time-select";
 import { api, ApiError, type AdminCycle, type AdminCycleInput, type AdminProduct, type CycleStatus, type FulfillmentType } from "@/lib/api/client";
 import { fromDateAndTime, toDateOnly, toTimeOnly } from "@/lib/datetime-local";
 import { money, shortTime, weekdayDate } from "@/lib/order-status";
+import { moveItem } from "@/lib/reorder";
 
 type Assignment = { selected: boolean; capacity: string; price: string };
 type Draft = {
@@ -95,6 +96,10 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState<Draft>(() => initialDraft(record));
   const [assignments, setAssignments] = useState<Record<string, Assignment>>({});
   const [assignmentsReady, setAssignmentsReady] = useState(record === null);
+  /** Ids of the cycle's products in menu order. A product joins at the end when it is ticked. */
+  const [order, setOrder] = useState<string[]>([]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const [formError, setFormError] = useState("");
@@ -110,6 +115,8 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
       .then((selected) => {
         if (!active) return;
         setAssignments(Object.fromEntries(selected.products.map((item) => [item.productId, { selected: item.isAvailable, capacity: item.capacity ? String(item.capacity) : "", price: item.priceOverride ?? "" }])));
+        // The API returns the rows by `sort_order`, which is the order saved for this cycle.
+        setOrder(selected.products.filter((item) => item.isAvailable).map((item) => item.productId));
         setAssignmentsReady(true);
       })
       .catch(() => { if (active) setFormError("No pudimos cargar los productos actuales del ciclo. Cierra e inténtalo nuevamente."); });
@@ -126,7 +133,12 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
   const slots = useMemo(() => slotPreview(draft), [draft]);
   const problems = Object.values(check.errors);
   const show = (key: keyof FieldErrors) => (touched ? check.errors[key] ?? null : null);
-  const selectedIds = products.filter((product) => assignments[product.id]?.selected).map((product) => product.id);
+  // Only products the admin can still offer (active ones) take part; the rest drop out on save.
+  const orderedProducts = order.flatMap((id) => {
+    const product = products.find((item) => item.id === id);
+    return product && assignments[id]?.selected ? [product] : [];
+  });
+  const selectedIds = orderedProducts.map((product) => product.id);
   const visibleProducts = products.filter((product) => product.name.toLowerCase().includes(search.trim().toLowerCase()));
   const capacityPerSlot = draft.slotCapacity ? Number(draft.slotCapacity) : null;
   const daysOpen = check.opensAt && check.closesAt && check.closesAt > check.opensAt
@@ -137,12 +149,29 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
     setAssignments((current) => ({ ...current, [productId]: { ...(current[productId] ?? { selected: false, capacity: "", price: "" }), ...change } }));
   }
 
-  function selectAll(selected: boolean) {
+  /** Ticks or unticks products. Newly ticked ones go to the end of the menu order. */
+  function setSelected(ids: string[], selected: boolean) {
     setAssignments((current) => {
       const next = { ...current };
-      for (const product of visibleProducts) next[product.id] = { ...(next[product.id] ?? { capacity: "", price: "" }), selected };
+      for (const id of ids) next[id] = { ...(next[id] ?? { capacity: "", price: "" }), selected };
       return next;
     });
+    setOrder((current) => (selected
+      ? [...current, ...ids.filter((id) => !current.includes(id))]
+      : current.filter((id) => !ids.includes(id))));
+  }
+
+  function selectAll(selected: boolean) {
+    setSelected(visibleProducts.map((product) => product.id), selected);
+  }
+
+  function moveProduct(fromId: string, toId: string) {
+    setOrder((current) => moveItem(current, current.indexOf(fromId), current.indexOf(toId)));
+  }
+
+  /** Back to the classic menu: by category, then by the order of the Productos list. */
+  function sortByCategory() {
+    setOrder((current) => products.filter((product) => current.includes(product.id)).map((product) => product.id));
   }
 
   function openNow() {
@@ -176,10 +205,15 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
     setSaving(publish ? "publish" : "draft");
     try {
       const response = record ? await api.updateCycle(record.id, input) : await api.createCycle(input);
-      await api.setCycleProducts(response.cycle.id, products.flatMap((product, index) => {
+      await api.setCycleProducts(response.cycle.id, orderedProducts.map((product, index) => {
         const assignment = assignments[product.id];
-        if (!assignment?.selected) return [];
-        return [{ productId: product.id, capacity: assignment.capacity ? Number(assignment.capacity) : null, priceOverride: assignment.price ? Number(assignment.price) : null, isAvailable: true, sortOrder: index }];
+        return {
+          productId: product.id,
+          capacity: assignment?.capacity ? Number(assignment.capacity) : null,
+          priceOverride: assignment?.price ? Number(assignment.price) : null,
+          isAvailable: true,
+          sortOrder: index,
+        };
       }));
       if (publish) await api.updateCycle(response.cycle.id, { status: "scheduled" });
       onSaved(publish ? "scheduled" : record?.status ?? "draft");
@@ -296,7 +330,7 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
                       const assignment = assignments[product.id] ?? { selected: false, capacity: "", price: "" };
                       return (
                         <li key={product.id} className={assignment.selected ? "is-selected" : undefined}>
-                          <label><input type="checkbox" checked={assignment.selected} onChange={(event) => updateAssignment(product.id, { selected: event.target.checked })} /><span><strong>{product.name}</strong><small>{product.categoryName}, {money.format(Number(product.basePrice))}</small></span></label>
+                          <label><input type="checkbox" checked={assignment.selected} onChange={(event) => setSelected([product.id], event.target.checked)} /><span><strong>{product.name}</strong><small>{product.categoryName}, {money.format(Number(product.basePrice))}</small></span></label>
                           <input className="ui-control" type="number" min="1" inputMode="numeric" placeholder="Sin límite" aria-label={`Cupo de ${product.name}`} value={assignment.capacity} disabled={!assignment.selected} onChange={(event) => updateAssignment(product.id, { capacity: event.target.value })} />
                           <input className="ui-control" type="number" min="0" step="0.01" inputMode="decimal" placeholder={Number(product.basePrice).toFixed(2)} aria-label={`Precio especial de ${product.name}`} value={assignment.price} disabled={!assignment.selected} onChange={(event) => updateAssignment(product.id, { price: event.target.value })} />
                         </li>
@@ -304,6 +338,57 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
                     })}
                     {visibleProducts.length === 0 && <li className="cycle-products-empty">Ningún producto coincide con la búsqueda.</li>}
                   </ul>
+                  {orderedProducts.length > 1 && (
+                    <div className="cycle-order">
+                      <div className="cycle-order-head">
+                        <div>
+                          <h4>Orden en el menú</h4>
+                          <p>Así aparecen en la pestaña Todo de la tienda. Los que agregues se suman al final.</p>
+                        </div>
+                        <div className="cycle-shortcuts">
+                          <button type="button" onClick={sortByCategory}>Ordenar por categoría</button>
+                        </div>
+                      </div>
+                      <ol className="cycle-order-list">
+                        {orderedProducts.map((product, index) => {
+                          const previous = orderedProducts[index - 1];
+                          const next = orderedProducts[index + 1];
+                          const rowClass = [
+                            dragId === product.id ? "is-dragging" : "",
+                            overId === product.id && dragId !== product.id ? "is-over" : "",
+                          ].filter(Boolean).join(" ");
+                          return (
+                            <li
+                              key={product.id}
+                              className={rowClass || undefined}
+                              draggable
+                              onDragStart={(event) => { setDragId(product.id); event.dataTransfer.effectAllowed = "move"; }}
+                              onDragOver={(event) => { if (dragId) { event.preventDefault(); setOverId(product.id); } }}
+                              onDragEnd={() => { setDragId(null); setOverId(null); }}
+                              onDrop={(event) => {
+                                event.preventDefault();
+                                if (dragId) moveProduct(dragId, product.id);
+                                setDragId(null);
+                                setOverId(null);
+                              }}
+                            >
+                              <span className="catalog-grip" aria-hidden="true"><GripVertical size={18} /></span>
+                              <span className="cycle-order-position">{index + 1}</span>
+                              <span className="cycle-order-name"><strong>{product.name}</strong><small>{product.categoryName}</small></span>
+                              <span className="cycle-order-moves">
+                                <button type="button" className="icon-button" aria-label={`Subir ${product.name}`} disabled={!previous} onClick={() => { if (previous) moveProduct(product.id, previous.id); }}>
+                                  <ArrowUp size={16} />
+                                </button>
+                                <button type="button" className="icon-button" aria-label={`Bajar ${product.name}`} disabled={!next} onClick={() => { if (next) moveProduct(product.id, next.id); }}>
+                                  <ArrowDown size={16} />
+                                </button>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  )}
                 </>}
             </section>
           </div>

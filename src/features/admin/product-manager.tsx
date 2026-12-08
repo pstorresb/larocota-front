@@ -110,7 +110,7 @@ export function ProductManager() {
   return (
     <main className="admin-dashboard admin-list-page">
       <div className="admin-heading">
-        <div><p className="section-kicker">Catálogo</p><h1>Productos</h1><p>Lo que puedes ofrecer en cada ciclo. El orden de esta lista es el orden del menú en la tienda.</p></div>
+        <div><p className="section-kicker">Catálogo</p><h1>Productos</h1><p>Lo que puedes ofrecer en cada ciclo. En este orden aparecen al armar un ciclo; el orden del menú en la tienda se decide en cada ciclo.</p></div>
         <button type="button" disabled={categories.length === 0} onClick={() => setEditor({ record: null })}><Plus size={16} /> Crear producto</button>
       </div>
 
