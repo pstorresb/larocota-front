@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AdminCycle } from "@/lib/api/client";
-import { cycleStages, cycleStatusLabels, cycleStatusSentence, cycleStatusTone } from "@/lib/cycle-status";
+import { cycleStages, cycleStatusLabels, cycleStatusSentence, cycleStatusTone, isDeliveryOverdue } from "@/lib/cycle-status";
 import { shortTime, slotTimes, weekdayDate } from "@/lib/order-status";
 
 export type CycleAction = "publish" | "open-now" | "close-now" | "reopen" | "fulfill" | "to-draft" | "cancel" | "edit" | "slots" | "repeat" | "delete";
@@ -21,7 +21,10 @@ type Props = {
 /** Primary moves for the current status: the one thing the admin most likely wants next. */
 function primaryActions(cycle: AdminCycle): Array<{ action: CycleAction; label: string; quiet?: boolean }> {
   switch (cycle.status) {
-    case "draft": return [{ action: "publish", label: "Publicar" }];
+    // The API refuses to publish an empty cycle, so the next step is filling it.
+    case "draft": return cycle.productCount === 0
+      ? [{ action: "edit", label: "Agregar productos" }]
+      : [{ action: "publish", label: "Publicar" }];
     case "scheduled": return [{ action: "open-now", label: "Abrir ahora" }];
     case "open": return [{ action: "close-now", label: "Cerrar pedidos ahora" }];
     case "closed": return [{ action: "fulfill", label: "Marcar como entregado" }, { action: "reopen", label: "Reabrir pedidos", quiet: true }];
@@ -62,6 +65,7 @@ export function CycleCard({ cycle, inStorefront, busy, error, onAction }: Props)
         <div className="cycle-card-title">
           <h3>{cycle.name}</h3>
           <Badge tone={cycleStatusTone[cycle.status]}>{cycleStatusLabels[cycle.status]}</Badge>
+          {isDeliveryOverdue(cycle) && <Badge tone="warn">Entrega vencida</Badge>}
           {inStorefront && <Badge tone="brand">En la tienda ahora</Badge>}
         </div>
         <div className="cycle-card-actions">

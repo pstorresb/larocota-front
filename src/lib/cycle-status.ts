@@ -35,12 +35,19 @@ function when(value: string) {
   return `${weekdayDate.format(new Date(value))} a las ${shortTime.format(new Date(value))}`;
 }
 
+/** A closed cycle whose delivery window already ended: only the admin can move it on. */
+export function isDeliveryOverdue(cycle: AdminCycle, now = new Date()) {
+  return cycle.status === "closed" && new Date(cycle.fulfillmentEndsAt) < now;
+}
+
 /** One sentence saying what the cycle is doing now and what will happen on its own. */
 export function cycleStatusSentence(cycle: AdminCycle, now = new Date()) {
   const delivery = `${weekdayDate.format(new Date(cycle.fulfillmentStartsAt))}, ${slotTimes(cycle.fulfillmentStartsAt, cycle.fulfillmentEndsAt)}`;
   switch (cycle.status) {
     case "draft":
-      return "Los clientes aún no lo ven. Publícalo cuando esté listo.";
+      return cycle.productCount === 0
+        ? "Aún no tiene productos. Agrégalos para poder publicarlo."
+        : "Los clientes aún no lo ven. Publícalo cuando esté listo.";
     case "scheduled":
       return new Date(cycle.opensAt) <= now
         ? "Publicado. Los pedidos se abren en menos de un minuto."
@@ -50,7 +57,9 @@ export function cycleStatusSentence(cycle: AdminCycle, now = new Date()) {
         ? `Marcado como abierto, pero la apertura es el ${when(cycle.opensAt)}. Usa «Abrir ahora» o espera esa fecha.`
         : `Recibiendo pedidos. Se cierra solo el ${when(cycle.closesAt)}.`;
     case "closed":
-      return `Pedidos cerrados. Entrega el ${delivery}.`;
+      return isDeliveryOverdue(cycle, now)
+        ? `La entrega fue el ${delivery}. Márcalo como entregado cuando termines.`
+        : `Pedidos cerrados. Entrega el ${delivery}.`;
     case "fulfilled":
       return `Entregado el ${weekdayDate.format(new Date(cycle.fulfillmentStartsAt))}.`;
     case "cancelled":

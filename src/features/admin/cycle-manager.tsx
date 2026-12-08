@@ -7,8 +7,9 @@ import { DateTimeField } from "@/components/ui/date-time-field";
 import { CycleCard, type CycleAction } from "@/features/admin/cycle-card";
 import { CycleEditor } from "@/features/admin/cycle-editor";
 import { CycleSlots } from "@/features/admin/cycle-slots";
-import { api, ApiError, type AdminCycle, type AdminProduct } from "@/lib/api/client";
-import { cycleStageHelp, cycleStatusLabels, storefrontCycleId } from "@/lib/cycle-status";
+import { Tabs, tabId, tabPanelId } from "@/components/ui/tabs";
+import { api, ApiError, type AdminCycle, type AdminProduct, type CycleStatus } from "@/lib/api/client";
+import { cycleStageHelp, cycleStatusLabels, isDeliveryOverdue, storefrontCycleId } from "@/lib/cycle-status";
 import { fromDateAndTime, toDateOnly } from "@/lib/datetime-local";
 
 type Dialog = { kind: "close-now" | "cancel" | "delete" | "reopen" | "fulfill"; cycle: AdminCycle };
@@ -21,12 +22,56 @@ const dialogCopy: Record<Dialog["kind"], { title: string; body: string; confirm:
   fulfill: { title: "¿Marcar el ciclo como entregado?", body: "Pasa al historial. Hazlo cuando hayas entregado todos los pedidos.", confirm: "Marcar como entregado" },
 };
 
-const groups: Array<{ title: string; hint: string; match: (cycle: AdminCycle) => boolean; collapsed?: boolean }> = [
-  { title: "En curso", hint: "Recibiendo pedidos o pendientes de entrega.", match: (cycle) => cycle.status === "open" || cycle.status === "closed" },
-  { title: "Próximos", hint: "Publicados; se abren solos en su fecha.", match: (cycle) => cycle.status === "scheduled" },
-  { title: "Borradores", hint: "Solo los ves tú.", match: (cycle) => cycle.status === "draft" },
-  { title: "Historial", hint: "Entregados y cancelados.", match: (cycle) => cycle.status === "fulfilled" || cycle.status === "cancelled", collapsed: true },
+type GroupKey = "current" | "upcoming" | "drafts" | "history";
+
+type Group = {
+  key: GroupKey;
+  title: string;
+  hint: string;
+  statuses: CycleStatus[];
+  emptyTitle: string;
+  emptyHint: string;
+};
+
+const groups: Group[] = [
+  {
+    key: "current",
+    title: "En curso",
+    hint: "Recibiendo pedidos o pendientes de entrega.",
+    statuses: ["open", "closed"],
+    emptyTitle: "No hay ciclos en curso",
+    emptyHint: "Aquí aparece el ciclo cuando abre pedidos y se queda hasta que lo marcas como entregado.",
+  },
+  {
+    key: "upcoming",
+    title: "Próximos",
+    hint: "Publicados; se abren solos en su fecha.",
+    statuses: ["scheduled"],
+    emptyTitle: "No hay ciclos programados",
+    emptyHint: "Publica un borrador para que la tienda anuncie el próximo menú.",
+  },
+  {
+    key: "drafts",
+    title: "Borradores",
+    hint: "Solo los ves tú.",
+    statuses: ["draft"],
+    emptyTitle: "No hay borradores",
+    emptyHint: "Crea un ciclo o repite uno anterior para preparar el siguiente.",
+  },
+  {
+    key: "history",
+    title: "Historial",
+    hint: "Entregados y cancelados.",
+    statuses: ["fulfilled", "cancelled"],
+    emptyTitle: "El historial está vacío",
+    emptyHint: "Los ciclos entregados y cancelados se guardan aquí.",
+  },
 ];
+
+/** The tab a cycle lives in for a given status. */
+function groupOfStatus(status: CycleStatus): GroupKey {
+  return groups.find((group) => group.statuses.includes(status))?.key ?? "current";
+}
 
 export function CycleManager() {
   const [cycles, setCycles] = useState<AdminCycle[]>([]);
@@ -40,6 +85,8 @@ export function CycleManager() {
   const [reopen, setReopen] = useState({ date: "", time: "20:00" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
+  /** `null` until the admin picks a tab: the first group that has cycles is shown meanwhile. */
+  const [tab, setTab] = useState<GroupKey | null>(null);
 
   const fetchAll = () => Promise.all([api.adminCycles(), api.adminProducts()]);
   function apply([cycleData, productData]: Awaited<ReturnType<typeof fetchAll>>) {
@@ -63,12 +110,20 @@ export function CycleManager() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Runs a mutation for one cycle, reporting failures inside that cycle's card. */
-  async function run(cycle: AdminCycle, task: () => Promise<unknown>) {
+  /**
+   * Runs a mutation for one cycle, reporting failures inside that cycle's card.
+   * `goTo` is the tab the cycle ends up in, so the view follows it instead of
+   * leaving the admin looking at a list it just disappeared from.
+   */
+  async function run(cycle: AdminCycle, task: () => Promise<unknown>, goTo?: GroupKey) {
     setBusyId(cycle.id);
     setCardErrors((current) => ({ ...current, [cycle.id]: "" }));
-    try { await task(); await reload(); return true; }
-    catch (reason) {
+    try {
+      await task();
+      await reload();
+      if (goTo) setTab(goTo);
+      return true;
+    } catch (reason) {
       const message = reason instanceof ApiError ? reason.message : "No pudimos completar la acción.";
       setCardErrors((current) => ({ ...current, [cycle.id]: message }));
       return message;
@@ -79,10 +134,10 @@ export function CycleManager() {
     switch (action) {
       case "edit": setEditor({ record: cycle }); break;
       case "slots": setSlotsFor(cycle); break;
-      case "publish": void run(cycle, () => api.updateCycle(cycle.id, { status: "scheduled" })); break;
-      case "open-now": void run(cycle, () => api.updateCycle(cycle.id, { status: "open", opensAt: new Date().toISOString() })); break;
-      case "to-draft": void run(cycle, () => api.updateCycle(cycle.id, { status: "draft" })); break;
-      case "repeat": void run(cycle, () => api.duplicateCycle(cycle.id)); break;
+      case "publish": void run(cycle, () => api.updateCycle(cycle.id, { status: "scheduled" }), groupOfStatus("scheduled")); break;
+      case "open-now": void run(cycle, () => api.updateCycle(cycle.id, { status: "open", opensAt: new Date().toISOString() }), groupOfStatus("open")); break;
+      case "to-draft": void run(cycle, () => api.updateCycle(cycle.id, { status: "draft" }), groupOfStatus("draft")); break;
+      case "repeat": void run(cycle, () => api.duplicateCycle(cycle.id), groupOfStatus("draft")); break;
       case "reopen":
         setReopen({ date: toDateOnly(new Date()), time: "20:00" });
         setDialogError("");
@@ -98,21 +153,35 @@ export function CycleManager() {
     if (!dialog) return;
     const { kind, cycle } = dialog;
     let task: () => Promise<unknown>;
-    if (kind === "close-now") task = () => api.updateCycle(cycle.id, { status: "closed" });
-    else if (kind === "cancel") task = () => api.updateCycle(cycle.id, { status: "cancelled" });
-    else if (kind === "fulfill") task = () => api.updateCycle(cycle.id, { status: "fulfilled" });
-    else if (kind === "delete") task = () => api.deleteCycle(cycle.id);
-    else {
+    let goTo: GroupKey | undefined;
+    if (kind === "close-now") {
+      task = () => api.updateCycle(cycle.id, { status: "closed" });
+    } else if (kind === "cancel") {
+      task = () => api.updateCycle(cycle.id, { status: "cancelled" });
+      goTo = groupOfStatus("cancelled");
+    } else if (kind === "fulfill") {
+      task = () => api.updateCycle(cycle.id, { status: "fulfilled" });
+      goTo = groupOfStatus("fulfilled");
+    } else if (kind === "delete") {
+      task = () => api.deleteCycle(cycle.id);
+    } else {
       const closesAt = fromDateAndTime(reopen.date, reopen.time);
       if (!closesAt) { setDialogError("Elige la nueva fecha y hora de cierre."); return; }
       task = () => api.updateCycle(cycle.id, { status: "open", closesAt });
+      goTo = groupOfStatus("open");
     }
-    const result = await run(cycle, task);
+    const result = await run(cycle, task, goTo);
     if (result === true) setDialog(null);
     else setDialogError(result);
   }
 
   const storefrontId = storefrontCycleId(cycles);
+  const byGroup = groups.map((group) => ({
+    group,
+    items: cycles.filter((cycle) => group.statuses.includes(cycle.status)),
+  }));
+  const activeKey = tab ?? byGroup.find((entry) => entry.items.length > 0)?.group.key ?? "current";
+  const active = byGroup.find((entry) => entry.group.key === activeKey) ?? byGroup[0]!;
 
   return (
     <main className="admin-dashboard admin-list-page">
@@ -133,24 +202,49 @@ export function CycleManager() {
       {loadError && <p className="form-error" role="alert">{loadError}</p>}
       {loading ? <div className="admin-skeleton">Cargando…</div>
         : cycles.length === 0 ? <div className="admin-panel admin-empty-state"><strong>Aún no hay ciclos</strong><span>Crea el primero para publicar el menú.</span></div>
-        : groups.map((group) => {
-          const items = cycles.filter(group.match);
-          if (items.length === 0) return null;
-          const cards = items.map((cycle) => (
-            <CycleCard key={cycle.id} cycle={cycle} inStorefront={cycle.id === storefrontId} busy={busyId === cycle.id} error={cardErrors[cycle.id]} onAction={(action) => onAction(cycle, action)} />
-          ));
-          return group.collapsed ? (
-            <details className="cycle-group" key={group.title}>
-              <summary><h2>{group.title}</h2><span>{items.length} {items.length === 1 ? "ciclo" : "ciclos"}. {group.hint}</span></summary>
-              <div className="cycle-group-list">{cards}</div>
-            </details>
-          ) : (
-            <section className="cycle-group" key={group.title}>
-              <header><h2>{group.title}</h2><span>{group.hint}</span></header>
-              <div className="cycle-group-list">{cards}</div>
-            </section>
-          );
-        })}
+        : (
+          <div className="cycle-tabs">
+            <Tabs
+              label="Ciclos por etapa"
+              idPrefix="cycles"
+              value={activeKey}
+              onChange={setTab}
+              tabs={byGroup.map(({ group, items }) => ({
+                value: group.key,
+                label: group.title,
+                count: items.length,
+                attention: items.some((cycle) => isDeliveryOverdue(cycle)),
+              }))}
+            />
+            <div
+              className="cycle-group"
+              role="tabpanel"
+              id={tabPanelId("cycles", activeKey)}
+              aria-labelledby={tabId("cycles", activeKey)}
+            >
+              <p className="cycle-group-hint">{active.group.hint}</p>
+              {active.items.length === 0 ? (
+                <div className="admin-panel admin-empty-state">
+                  <strong>{active.group.emptyTitle}</strong>
+                  <span>{active.group.emptyHint}</span>
+                </div>
+              ) : (
+                <div className="cycle-group-list">
+                  {active.items.map((cycle) => (
+                    <CycleCard
+                      key={cycle.id}
+                      cycle={cycle}
+                      inStorefront={cycle.id === storefrontId}
+                      busy={busyId === cycle.id}
+                      error={cardErrors[cycle.id]}
+                      onAction={(action) => onAction(cycle, action)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
       {slotsFor && <CycleSlots cycle={slotsFor} onClose={() => setSlotsFor(null)} />}
 
@@ -160,7 +254,11 @@ export function CycleManager() {
           record={editor.record}
           products={products}
           onClose={() => setEditor(null)}
-          onSaved={() => { setEditor(null); void reload(); }}
+          onSaved={(status) => {
+            setEditor(null);
+            setTab(groupOfStatus(status));
+            void reload();
+          }}
         />
       )}
 

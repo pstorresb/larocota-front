@@ -7,7 +7,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { Segmented } from "@/components/ui/segmented";
 import { TimeSelect } from "@/components/ui/time-select";
-import { api, ApiError, type AdminCycle, type AdminCycleInput, type AdminProduct, type FulfillmentType } from "@/lib/api/client";
+import { api, ApiError, type AdminCycle, type AdminCycleInput, type AdminProduct, type CycleStatus, type FulfillmentType } from "@/lib/api/client";
 import { fromDateAndTime, toDateOnly, toTimeOnly } from "@/lib/datetime-local";
 import { money, shortTime, weekdayDate } from "@/lib/order-status";
 
@@ -83,7 +83,13 @@ function slotPreview(draft: Draft) {
   return slots;
 }
 
-type Props = { record: AdminCycle | null; products: AdminProduct[]; onClose: () => void; onSaved: () => void };
+type Props = {
+  record: AdminCycle | null;
+  products: AdminProduct[];
+  onClose: () => void;
+  /** Receives the status the cycle was left in, so the list can show it. */
+  onSaved: (status: CycleStatus) => void;
+};
 
 export function CycleEditor({ record, products, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState<Draft>(() => initialDraft(record));
@@ -176,7 +182,7 @@ export function CycleEditor({ record, products, onClose, onSaved }: Props) {
         return [{ productId: product.id, capacity: assignment.capacity ? Number(assignment.capacity) : null, priceOverride: assignment.price ? Number(assignment.price) : null, isAvailable: true, sortOrder: index }];
       }));
       if (publish) await api.updateCycle(response.cycle.id, { status: "scheduled" });
-      onSaved();
+      onSaved(publish ? "scheduled" : record?.status ?? "draft");
     } catch (reason) {
       setFormError(reason instanceof ApiError ? reason.message : "No pudimos guardar los cambios.");
     } finally {
