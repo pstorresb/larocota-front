@@ -33,7 +33,7 @@
   --fs-xl: 22px;
   --fs-2xl: clamp(28px, 3.2vw, 36px);
   --fs-3xl: clamp(34px, 4.4vw, 52px);
-  --fs-hero: clamp(46px, 6.4vw, 96px);
+  --fs-hero: clamp(30px, 3.6vw, 46px);
   --header-h: 72px;
   --gutter: clamp(18px, 6vw, 96px);
 }
@@ -130,32 +130,114 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .count-dot:empty { display: none; }
 
 /* ---------------------------------------------------------------------------
-   Hero: the one loud thing on the page
+   Hero: a short red band with the brand line and the facts of the cycle.
+   It stays small on purpose so the menu starts on the first screen.
    --------------------------------------------------------------------------- */
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(56px, 7vw, 104px); overflow: hidden; background: var(--brand); color: var(--brand-ink); }
-.hero::after { content: ""; position: absolute; right: -12%; bottom: -46%; width: 62vw; max-width: 900px; aspect-ratio: 1; border-radius: 50%; background: var(--brand-deep); opacity: .55; pointer-events: none; }
-.hero-copy { position: relative; z-index: 1; max-width: 620px; }
-.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 26px; padding: 8px 14px 8px 10px; border: 1px solid rgb(255 242 230 / .35); border-radius: var(--r-pill); color: var(--brand-ink); font-size: var(--fs-sm); font-weight: 700; }
-.hero-eyebrow svg { color: var(--brand-ink); }
-.hero h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-hero); font-weight: 700; line-height: .96; letter-spacing: -.04em; color: #fff; text-wrap: balance; }
-.hero-subtitle { max-width: 520px; margin: 26px 0 32px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--brand-ink-muted); text-wrap: pretty; }
-.hero-subtitle strong { color: #fff; font-weight: 700; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--brand-ink-muted); font-size: var(--fs-sm); font-weight: 650; }
-.hero-trust li { display: inline-flex; align-items: center; gap: 8px; }
-.hero-trust svg { color: var(--brand-ink); }
-.hero-visual { position: relative; z-index: 1; justify-self: center; width: min(100%, 560px); }
-.hero-photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--r-xl) var(--r-xl) var(--r-xl) 88px; box-shadow: 0 30px 70px rgb(80 10 6 / .38); transform: rotate(-2deg); }
-.hero-photo img { object-fit: cover; object-position: 60% center; }
-.cycle-chip { position: relative; z-index: 2; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; width: min(100%, 420px); margin: -34px 0 0 auto; padding: 16px 18px; border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
-.cycle-chip > svg { margin-top: 2px; color: var(--brand); }
-.cycle-chip > div { display: grid; gap: 4px; min-width: 0; }
-.cycle-chip strong { font-size: 15px; line-height: 1.3; }
-.cycle-chip span { color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
-.cycle-chip-closed { border-left: 4px solid var(--warn); }
-
-.menu-bridge { margin: 0; padding: 30px var(--gutter) 24px; overflow: hidden; color: var(--brand); font-family: var(--font-script); font-size: clamp(40px, 5vw, 68px); line-height: .9; text-align: center; }
-.menu-bridge span { display: inline-block; transform: rotate(-1.5deg); }
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px clamp(28px, 5vw, 72px);
+  align-items: center;
+  padding: clamp(22px, 3vw, 34px) var(--gutter);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: #fff;
+  white-space: nowrap;
+}
+.hero-copy p {
+  margin: 8px 0 0;
+  color: var(--brand-ink-muted);
+  font-size: var(--fs-md);
+  line-height: 1.4;
+}
+/* The two dates of the cycle read like a kitchen ticket torn into stubs:
+   order by, receive on. It sits beside the brand line when there is room
+   and drops below it otherwise. */
+.hero-facts {
+  flex: 1 1 500px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 620px;
+  margin: 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 14px 34px rgb(80 10 6 / .22);
+}
+.hero-facts > div {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 16px 22px 17px;
+}
+.hero-facts > div + div { border-left: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+/* Notches where the stubs tear apart. They take the band's color, so they read as cut-outs. */
+.hero-facts > div + div::before,
+.hero-facts > div + div::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.hero-facts > div + div::before { top: -8px; }
+.hero-facts > div + div::after { bottom: -8px; }
+.hero-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hero-facts dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.hero-facts dd strong {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.45vw, 19px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.hero-facts dd span {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.hero-facts.is-open > div:first-child dt { color: var(--ok); }
+.hero-facts.is-open > div:first-child dt::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+.hero-facts.is-upcoming > div:first-child dt { color: var(--warn); }
+:root[data-theme="dark"] .hero-facts { background: var(--surface); }
+:root[data-theme="dark"] .hero-facts.is-open > div:first-child dt { color: #9bd8ae; }
+:root[data-theme="dark"] .hero-facts.is-upcoming > div:first-child dt { color: #f2c98a; }
 
 /* ---------------------------------------------------------------------------
    How it works: a real three-step sequence
@@ -173,7 +255,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* ---------------------------------------------------------------------------
    Menu
    --------------------------------------------------------------------------- */
-.menu-section { padding: clamp(48px, 6vw, 80px) var(--gutter) 130px; scroll-margin-top: var(--header-h); }
+.menu-section { padding: clamp(32px, 4vw, 52px) var(--gutter) 130px; scroll-margin-top: var(--header-h); }
 .menu-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 30px; margin-bottom: 22px; }
 .menu-heading h2 { margin: 0; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -.04em; }
 .menu-note { margin: 0; max-width: 380px; color: var(--muted); line-height: 1.55; }
@@ -211,7 +293,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .product-card-skeleton { display: grid; gap: 12px; padding: 0 0 20px; }
 .product-card-skeleton .skeleton:first-child { aspect-ratio: 4 / 3; border-radius: 0; }
 .product-card-skeleton .skeleton:not(:first-child) { margin: 0 20px; height: 14px; }
-.hero-skeleton { min-height: 520px; }
+.hero-skeleton { min-height: 132px; }
 
 /* ---------------------------------------------------------------------------
    Footer
@@ -332,8 +414,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
    Responsive: storefront
    --------------------------------------------------------------------------- */
 @media (max-width: 950px) {
-  .hero { grid-template-columns: 1fr; }
-  .hero-visual { width: min(100%, 520px); justify-self: start; }
   .how-steps { grid-template-columns: 1fr; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-footer { grid-template-columns: 1fr 1fr; }
@@ -348,13 +428,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .site-back span { display: none; }
   .header-account span { display: none; }
   .header-account { width: 42px; padding: 0; justify-content: center; }
-  .hero { padding: 40px 16px 48px; }
-  .hero h1 { font-size: clamp(44px, 13vw, 64px); }
-  .hero-subtitle { margin: 20px 0 24px; font-size: 16px; }
-  .hero-trust { gap: 8px 16px; margin-top: 28px; }
-  .hero-photo { border-radius: var(--r-lg) var(--r-lg) var(--r-lg) 56px; }
-  .cycle-chip { width: 100%; margin-top: -22px; }
-  .menu-bridge { padding: 22px 16px 16px; }
+  .hero { padding: 20px 16px 22px; }
+  .hero-facts {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .hero-facts > div { padding: 13px 14px 14px; }
+  .hero-facts dd span { font-size: 14px; }
   .how-section, .menu-section { padding-left: 16px; padding-right: 16px; }
   .menu-section { padding-bottom: 120px; }
   .product-grid { grid-template-columns: 1fr; }
@@ -381,7 +461,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 :root[data-theme="dark"] .brand-product-placeholder img,
 :root[data-theme="dark"] .catalog-thumb img.is-placeholder { filter: grayscale(1) brightness(0) invert(1); }
 :root[data-theme="dark"] .brand-product-placeholder,
-:root[data-theme="dark"] .cycle-chip { background: var(--surface); }
 :root[data-theme="dark"] .option-check.selected { color: #fff; }
 :root[data-theme="dark"] .status-badge { background: #4a391f; color: #ffd68d; }
 

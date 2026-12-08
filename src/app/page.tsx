@@ -32,7 +32,6 @@ export default async function HomePage() {
     <main className="site-shell">
       <SiteHeader />
       <Hero cycle={cycle} />
-      <p className="menu-bridge"><span>Preparado a tu gusto, recién hecho.</span></p>
       <MenuSection cycle={cycle} categories={categories} products={products} unavailable={catalog === null} />
       <HowItWorks />
       <SiteFooter pickup={settings?.pickup ?? null} />
