@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>La Rocota</title>
+  <rect width="512" height="512" rx="112" fill="#e92b25"/>
+  <!-- The "LA" ligature of the wordmark: the foot of the L runs under the A.
+       It is drawn 22% wider than in the logo so it still reads at 16 px. -->
+  <g transform="translate(139.4 38.4) scale(0.5618 0.4605) translate(-57 -43)" fill="#fff">
+    <path d="M57 43H162V883H472L460 988H57Z"/>
+    <path fill-rule="evenodd" d="M190 855V184a141 141 0 0 1 282 0V855H367V555H294V855ZM294 452V184.5a36.5 36.5 0 0 1 73 0V452Z"/>
+  </g>
+</svg>

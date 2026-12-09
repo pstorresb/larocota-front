@@ -72,6 +72,8 @@ For any new screen or redesign, use the `frontend-design` skill and extend the e
 - Stock: `CatalogProduct.available` drives "Agotado" badges, "quedan N" hints and disabled add buttons; `cycle.isOpen === false` disables adding and shows the opening date.
 - Modifier rules (`selectionType`, `minSelections`/`maxSelections`, `includedQuantity`, `isLocked`) are validated in the product modal for UX only; the API re-validates in `resolveModifierSelection`.
 
+Icons live in `src/app` and Next links them by file name: `icon.svg` is the source (the "LA" ligature of the wordmark in white on `--brand`, drawn 22% wider than the logo so it reads at 16 px), and `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px, square because iOS rounds it) are renders of it made with `sharp`; regenerate both when the SVG changes.
+
 ## Known gaps and pitfalls
 
 - No `robots.ts`, `sitemap.ts` or per-page `metadata`; `/admin` and `/account` are indexable. Root `error.tsx`, `loading.tsx` and `not-found.tsx` exist and cover `admin/[section]`'s `notFound()`.
