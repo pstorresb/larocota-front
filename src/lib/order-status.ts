@@ -34,6 +34,16 @@ export const shortTime = new Intl.DateTimeFormat("es-EC", { hour: "2-digit", min
 
 function toDate(value: string | Date) { return value instanceof Date ? value : new Date(value); }
 
+const weekdayDayMonthParts = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", timeZone: TZ });
+
+/** "jueves 10 dic.": the full weekday with a short date, for tight spaces. */
+export function weekdayDayMonth(value: string | Date) {
+  const parts = weekdayDayMonthParts.formatToParts(toDate(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+  // Some ICU versions already end the short month with a period ("dic.").
+  return `${part("weekday")} ${part("day")} ${part("month").replace(/\.$/, "")}.`;
+}
+
 /** "vie 3 oct, 12:00–12:30" */
 export function slotRange(startsAt: string | Date, endsAt: string | Date) {
   return `${weekdayDate.format(toDate(startsAt))}, ${shortTime.format(toDate(startsAt))}–${shortTime.format(toDate(endsAt))}`;

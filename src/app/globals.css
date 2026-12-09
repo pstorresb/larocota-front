@@ -42,7 +42,7 @@
   --fs-xl: 22px;
   --fs-2xl: clamp(28px, 3.2vw, 36px);
   --fs-3xl: clamp(34px, 4.4vw, 52px);
-  --fs-hero: clamp(30px, 3.6vw, 46px);
+  --fs-hero: clamp(30px, 3.8vw, 54px);
   --header-h: 72px;
   --gutter: clamp(18px, 6vw, 96px);
 }
@@ -147,18 +147,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .count-dot:empty { display: none; }
 
 /* ---------------------------------------------------------------------------
-   Hero: a short red band with the brand line and the facts of the cycle.
-   It stays small on purpose so the menu starts on the first screen.
+   Hero: a short deep-red band with the brand line, the salad drawing and the
+   two dates of the cycle. It stays small so the menu starts on the first screen.
    --------------------------------------------------------------------------- */
 .hero {
+  --hero-pad: clamp(24px, 3.2vw, 46px);
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 18px clamp(28px, 5vw, 72px);
+  gap: 18px clamp(20px, 2.4vw, 36px);
   align-items: center;
-  padding: clamp(22px, 3vw, 34px) var(--gutter);
-  background: var(--brand);
+  padding: var(--hero-pad) var(--gutter);
+  overflow: hidden;
+  background: var(--brand-deep);
   color: var(--brand-ink);
+}
+.hero-copy { position: relative; }
+.hero h1,
+.hero-copy p {
+  position: relative;
+  z-index: 1;
 }
 .hero h1 {
   margin: 0;
@@ -171,90 +180,115 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   white-space: nowrap;
 }
 .hero-copy p {
-  margin: 8px 0 0;
-  color: var(--brand-ink-muted);
-  font-size: var(--fs-md);
+  margin: 10px 0 0;
+  color: #fff;
+  font-size: clamp(15px, 1.25vw, 18px);
   line-height: 1.4;
 }
-/* The two dates of the cycle read like a kitchen ticket torn into stubs:
-   order by, receive on. It sits beside the brand line when there is room
-   and drops below it otherwise. */
+/* The drawing hangs from the end of the copy and stays behind the text and the
+   card. On narrow bands it is a faint backdrop that the card may cover. */
+.hero-art {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 44px);
+  z-index: 0;
+  width: clamp(170px, 22vw, 250px);
+  opacity: .5;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.hero-art img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+/* The two dates of the cycle: order by, receive on. */
 .hero-facts {
-  flex: 1 1 500px;
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  max-width: 620px;
+  grid-auto-columns: auto;
   margin: 0;
   border-radius: var(--r-lg);
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 14px 34px rgb(80 10 6 / .22);
+  box-shadow: 0 14px 34px rgb(60 6 4 / .28);
 }
 .hero-facts > div {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
-  padding: 16px 22px 17px;
+  padding: 16px clamp(18px, 2.2vw, 32px) 17px;
 }
-.hero-facts > div + div { border-left: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
-/* Notches where the stubs tear apart. They take the band's color, so they read as cut-outs. */
-.hero-facts > div + div::before,
-.hero-facts > div + div::after {
+.hero-facts > div + div::before {
   content: "";
   position: absolute;
-  left: -9px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--brand);
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.hero-facts > div + div::before { top: -8px; }
-.hero-facts > div + div::after { bottom: -8px; }
 .hero-facts dt {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.3;
 }
 .hero-facts dd {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
 }
 .hero-facts dd strong {
-  font-family: var(--font-display);
-  font-size: clamp(16px, 1.45vw, 19px);
+  font-size: clamp(16px, 1.4vw, 19px);
   font-weight: 700;
   line-height: 1.22;
-  letter-spacing: -.015em;
-  text-wrap: balance;
+  letter-spacing: -.01em;
+  white-space: nowrap;
 }
 .hero-facts dd span {
   font-size: 15px;
-  font-weight: 500;
   line-height: 1.35;
 }
-.hero-facts.is-open > div:first-child dt { color: var(--ok); }
-.hero-facts.is-open > div:first-child dt::before {
+.hero-facts.is-open > div:first-child dt::before,
+.hero-facts.is-upcoming > div:first-child dt::before {
   content: "";
   flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  margin-left: 3px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
 }
-.hero-facts.is-upcoming > div:first-child dt { color: var(--warn); }
+.hero-facts.is-upcoming > div:first-child dt::before {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent);
+}
+.hero-facts.is-idle dd strong { white-space: normal; }
 :root[data-theme="dark"] .hero-facts { background: var(--surface); }
-:root[data-theme="dark"] .hero-facts.is-open > div:first-child dt { color: #9bd8ae; }
-:root[data-theme="dark"] .hero-facts.is-upcoming > div:first-child dt { color: #f2c98a; }
+/* Wide bands: the drawing takes the gap between the copy and the card at full
+   strength, and the bottom edge of the band cuts off its base. */
+@media (min-width: 1280px) {
+  .hero { flex-wrap: nowrap; }
+  .hero-copy,
+  .hero-facts { flex: 0 0 auto; }
+  .hero-art {
+    top: auto;
+    bottom: calc(var(--hero-pad) * -1 - 6px);
+    left: calc(100% + clamp(10px, 1.4vw, 22px));
+    width: clamp(200px, calc(54vw - 470px), 300px);
+    opacity: 1;
+    transform: translateY(17%);
+  }
+}
 
 /* ---------------------------------------------------------------------------
    How it works: a real three-step sequence
@@ -446,11 +480,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .header-account span { display: none; }
   .header-account { width: 42px; padding: 0; justify-content: center; }
   .hero { padding: 20px 16px 22px; }
+  .hero-art { top: calc(50% + 10px); }
+  /* The first half carries the longer line, so it takes the room the second leaves. */
   .hero-facts {
     flex-basis: 100%;
-    max-width: none;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
+  .hero-facts.is-idle { grid-template-columns: minmax(0, 1fr); }
   .hero-facts > div { padding: 13px 14px 14px; }
+  .hero-facts dd strong {
+    font-size: 15px;
+    white-space: normal;
+    text-wrap: balance;
+  }
   .hero-facts dd span { font-size: 14px; }
   .how-section, .menu-section { padding-left: 16px; padding-right: 16px; }
   .menu-section { padding-bottom: 120px; }
