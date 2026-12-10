@@ -35,10 +35,8 @@ export function MenuSection({ cycle, categories, products, unavailable }: Props)
 
   return (
     <section className="menu-section" id="menu">
-      <div className="menu-heading">
-        <div><p className="section-kicker">{cycle?.name ?? "Menú"}</p><h2>¿Qué te provoca?</h2></div>
-        <p className="menu-note">Preparamos cantidades limitadas según los pedidos confirmados. Precios finales, IVA incluido.</p>
-      </div>
+      {/* No visible heading: the banner above already says what this is, and the menu should start right away. */}
+      <h2 className="visually-hidden">Menú</h2>
       {closedBanner && products.length > 0 && <p className="menu-banner"><CalendarClock size={20} /> {closedBanner}</p>}
       {cartReset && <p className="menu-cart-notice" role="status">Tu selección anterior era de otro ciclo, así que la vaciamos. Elige de nuevo del menú actual.</p>}
       {categories.length > 0 && (
