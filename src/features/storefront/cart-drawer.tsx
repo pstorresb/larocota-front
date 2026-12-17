@@ -24,8 +24,9 @@ export function CartDrawer() {
   }, [open, close]);
 
   if (!open) return null;
+  // Closes on click, not on mouse down: the product cards underneath are tappable and would catch the rest of the tap.
   return (
-    <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && close()}>
+    <div className="drawer-backdrop" role="presentation" onClick={(event) => event.target === event.currentTarget && close()}>
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div className="drawer-header">
           <div><p className="section-kicker">Tu selección</p><h2 id="cart-title">Mi pedido</h2></div>
