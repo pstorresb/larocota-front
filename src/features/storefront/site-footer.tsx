@@ -1,9 +1,9 @@
 import { AtSign, ExternalLink, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import type { PickupSettings } from "@/lib/api/client";
+import { WHATSAPP_URL } from "@/lib/contact";
 
 export function SiteFooter({ pickup }: { pickup: PickupSettings | null }) {
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_URL;
   const instagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
   return (
     <footer className="site-footer">
@@ -25,12 +25,10 @@ export function SiteFooter({ pickup }: { pickup: PickupSettings | null }) {
       </div>
       <div className="footer-col">
         <h3>Escríbenos</h3>
-        {whatsapp || instagram ? (
-          <ul>
-            {whatsapp && <li><a href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp</a></li>}
-            {instagram && <li><a href={instagram} target="_blank" rel="noreferrer"><AtSign size={16} /> Instagram</a></li>}
-          </ul>
-        ) : <p>Respondemos por correo a cada novedad de tu pedido.</p>}
+        <ul>
+          <li><a href={WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp</a></li>
+          {instagram && <li><a href={instagram} target="_blank" rel="noreferrer"><AtSign size={16} /> Instagram</a></li>}
+        </ul>
       </div>
       <p className="footer-legal">© {new Date().getFullYear()} La Rocota. Ibarra, Ecuador.</p>
     </footer>
