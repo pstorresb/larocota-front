@@ -72,7 +72,7 @@ For any new screen or redesign, use the `frontend-design` skill and extend the e
 - Stock: `CatalogProduct.available` drives "Agotado" badges, "quedan N" hints and disabled add buttons; `cycle.isOpen === false` disables adding and shows the opening date.
 - Modifier rules (`selectionType`, `minSelections`/`maxSelections`, `includedQuantity`, `isLocked`) are validated in the product modal for UX only; the API re-validates in `resolveModifierSelection`.
 
-Icons live in `src/app` and Next links them by file name: `icon.svg` is the source (the "LA" ligature of the wordmark in white on `--brand`, drawn 22% wider than the logo so it reads at 16 px), and `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px, square because iOS rounds it) are renders of it made with `sharp`; regenerate both when the SVG changes.
+Brand files: `components/brand-logo.tsx` is the only place that names them. `BrandLogo` renders `public/brand/la-rocota-logo.svg` (header, footer, login, admin) and the same file is `PRODUCT_PLACEHOLDER` for products without a photo. `public/brand/la-rocota-icon.svg` is the "R" over its bar in white on the logo red (`#DA1013`, slightly different from `--brand`); the collapsed admin rail shows it, and `src/app/favicon.ico` (16, 32, 48 px) and `src/app/apple-icon.png` (180 px, square because iOS rounds it) are renders of it. The 16 px frame is redrawn on whole pixels, wider than the real letter, because the exact shape blurs at that size; there is no `icon.svg` on purpose, so browsers use that frame. `public/og.jpg` (1200x630) is the share card and also carries the logo. Cart lines in localStorage may hold an old logo path, so render them through `cartItemImage`.
 
 ## Known gaps and pitfalls
 

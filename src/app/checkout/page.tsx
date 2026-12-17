@@ -8,6 +8,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header/site-header";
 import { cartTotal, useCart, useCartHydrated } from "@/features/cart/cart-store";
 import { FulfillmentPicker } from "@/features/checkout/fulfillment-picker";
+import { cartItemImage } from "@/features/storefront/types";
 import { api, ApiError, type AuthUser, type CatalogCycle, type FulfillmentType, type PublicSettings } from "@/lib/api/client";
 import { money, slotRange, weekdayLongDate } from "@/lib/order-status";
 
@@ -287,7 +288,7 @@ export default function CheckoutPage() {
       <aside className="order-summary">
         <p className="section-kicker">Resumen</p><h2>Tu pedido</h2>
         <div className="summary-cycle"><Clock3 size={18} /><div><strong>{!cycle ? "Sin ciclo activo" : selectedSlot ? `${mode === "pickup" ? "Retiro" : "Entrega"} ${slotRange(selectedSlot.startsAt, selectedSlot.endsAt)}` : `${mode === "pickup" ? "Retiro" : "Entrega"} el ${fulfillmentDate}`}</strong><span>{!cycle ? "Vuelve al menú para revisar la próxima fecha" : !selectedSlot ? "Elige tu franja horaria" : mode === "pickup" ? "Retiro en el local, sin costo" : "Entrega gratuita en Ibarra"}</span></div></div>
-        <div className="summary-items">{items.length === 0 ? <p className="summary-empty">Aún no hay productos. Vuelve al menú para elegir.</p> : items.map((item) => <div className="summary-item" key={item.id}><Image src={item.image} alt="" width={62} height={54} unoptimized /><div><strong>{item.quantity} × {item.name}</strong><span>{item.modifiers.length ? item.modifiers.map((modifier) => `${modifier.quantity}× ${modifier.optionName}`).join(" · ") : "Sin modificaciones"}</span></div><b>{money.format(item.unitPrice * item.quantity)}</b></div>)}</div>
+        <div className="summary-items">{items.length === 0 ? <p className="summary-empty">Aún no hay productos. Vuelve al menú para elegir.</p> : items.map((item) => <div className="summary-item" key={item.id}><Image {...cartItemImage(item.image)} alt="" width={62} height={54} unoptimized /><div><strong>{item.quantity} × {item.name}</strong><span>{item.modifiers.length ? item.modifiers.map((modifier) => `${modifier.quantity}× ${modifier.optionName}`).join(" · ") : "Sin modificaciones"}</span></div><b>{money.format(item.unitPrice * item.quantity)}</b></div>)}</div>
         <div className="summary-totals">
           <div><span>Subtotal sin IVA</span><span>{activeQuote ? money.format(subtotal) : "…"}</span></div>
           <div><span>IVA incluido</span><span>{activeQuote ? money.format(tax) : "…"}</span></div>

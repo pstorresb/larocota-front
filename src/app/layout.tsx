@@ -36,13 +36,13 @@ export const metadata: Metadata = {
     description,
     type: "website",
     locale: "es_EC",
-    images: [{ url: "/og.png", width: 1732, height: 908, alt: "La Rocota, comidita nomás" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "La Rocota, comidita nomás" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "La Rocota · Comidita, nomás",
     description,
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
 };
 

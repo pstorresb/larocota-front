@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderAccount } from "@/components/site-header/header-account";
 import { HeaderCart } from "@/components/site-header/header-cart";
@@ -13,7 +13,7 @@ export function SiteHeader({ backHref, backLabel = "Volver al menú" }: { backHr
   return (
     <header className="site-header">
       <Link className="site-logo" href="/" aria-label="La Rocota, inicio">
-        <Image className="brand-logo" src="/brand/la-rocota-logo-final.png" alt="La Rocota" width={668} height={340} priority />
+        <BrandLogo className="brand-logo" priority />
       </Link>
       <nav className="site-nav" aria-label="Principal">
         {backHref ? (

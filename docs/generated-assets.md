@@ -18,6 +18,6 @@ Prompt final: fotografía editorial de menú, formato horizontal 4:3, sánduche 
 
 Prompt final: fotografía editorial de menú, formato horizontal 4:3, tres quesadillas doradas con queso y vegetales asados visibles, plato rectangular y pequeño ramekin de ají rojo; luz natural cálida; sin texto, logo, personas, bordes ni marca de agua.
 
-## `public/og.png`
+## `public/og.jpg`
 
-Prompt final: tarjeta social horizontal 1.91:1 para La Rocota; fotografía editorial premium y cercana con ensalada de pollo, sánduche artesanal y quesadillas; composición a la derecha y espacio limpio a la izquierda; paleta blanco cálido, carbón y rojo ají; texto exacto “La Rocota” y “Comida fresca que sí provoca”; sin otras palabras, credenciales, QR, UI, marcas de terceros ni imitación de Toast.
+Tarjeta para compartir (1200x630). No es generada: combina `la-rocota-logo.svg` sobre blanco con un recorte de `hero-food.png`.

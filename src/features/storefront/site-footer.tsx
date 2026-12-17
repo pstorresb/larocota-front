@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { AtSign, ExternalLink, MessageCircle } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import type { PickupSettings } from "@/lib/api/client";
 
 export function SiteFooter({ pickup }: { pickup: PickupSettings | null }) {
@@ -8,7 +8,7 @@ export function SiteFooter({ pickup }: { pickup: PickupSettings | null }) {
   return (
     <footer className="site-footer">
       <div className="footer-brand">
-        <span className="footer-logo"><Image src="/brand/la-rocota-logo-final.png" alt="La Rocota" width={668} height={340} /></span>
+        <span className="footer-logo"><BrandLogo /></span>
         <p className="footer-slogan">Comidita, nomás</p>
         <p>Comida fresca hecha bajo pedido en Ibarra. Abrimos pedidos por ciclos y entregamos en la franja que elijas.</p>
       </div>

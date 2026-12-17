@@ -524,7 +524,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Dark theme: storefront specifics */
 :root[data-theme="dark"] .brand-logo,
 :root[data-theme="dark"] .auth-brand img,
-:root[data-theme="dark"] .admin-logo img,
+:root[data-theme="dark"] .admin-logo img:not(.admin-logo-icon),
 :root[data-theme="dark"] .brand-product-placeholder img,
 :root[data-theme="dark"] .catalog-thumb img.is-placeholder { filter: grayscale(1) brightness(0) invert(1); }
 :root[data-theme="dark"] .brand-product-placeholder,
@@ -587,6 +587,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .summary-items { margin: 20px 0; }
 .summary-item { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .summary-item img { width: 62px; height: 54px; object-fit: cover; border-radius: 6px; }
+.summary-item img.brand-cart-placeholder { padding: 6px; object-fit: contain; background: var(--subtle); }
 .summary-item div { display: grid; gap: 3px; min-width: 0; }
 .summary-item strong, .summary-item b { font-size: 13px; }
 .summary-item span { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -713,8 +714,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .admin-shell.is-collapsed { --admin-nav-w: 64px; }
 .admin-shell.is-collapsed .admin-sidebar { padding-inline: 10px; }
 .admin-shell.is-collapsed .admin-logo {
-  width: 44px;
-  margin: 24px 0;
+  width: 40px;
+  margin: 15px 2px;
 }
 .admin-shell.is-collapsed .admin-label {
   overflow: hidden;

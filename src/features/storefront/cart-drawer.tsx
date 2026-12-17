@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cartTotal, useCart } from "@/features/cart/cart-store";
 import { useCartUi } from "@/features/cart/cart-ui-store";
-import { PRODUCT_PLACEHOLDER } from "@/features/storefront/types";
+import { cartItemImage } from "@/features/storefront/types";
 import { money } from "@/lib/order-status";
 
 export function CartDrawer() {
@@ -36,7 +36,7 @@ export function CartDrawer() {
             <div className="empty-cart"><ShoppingBag size={28} /><strong>Tu pedido está vacío</strong><p>Agrega algo rico del menú para comenzar.</p></div>
           ) : items.map((item) => (
             <article className="drawer-item" key={item.id}>
-              <Image className={item.image === PRODUCT_PLACEHOLDER ? "brand-cart-placeholder" : undefined} src={item.image} alt="" width={84} height={72} unoptimized />
+              <Image {...cartItemImage(item.image)} alt="" width={84} height={72} unoptimized />
               <div className="drawer-item-copy">
                 <strong>{item.name}</strong>
                 {item.modifiers.length > 0 && <small>{item.modifiers.map((modifier) => `${modifier.quantity}× ${modifier.optionName}`).join(", ")}</small>}

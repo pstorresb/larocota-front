@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { LoginForm } from "@/features/auth/login-form";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; google_error?: string }> }) {
@@ -10,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="auth-page">
       <section className="auth-panel">
         <Link className="header-back" href="/"><ArrowLeft size={18} /> Volver al menú</Link>
-        <div className="auth-brand"><Image src="/brand/la-rocota-logo-final.png" alt="La Rocota" width={668} height={340} /></div>
+        <div className="auth-brand"><BrandLogo /></div>
         <div className="auth-copy"><p className="section-kicker">Tu cuenta La Rocota</p><h1>Entra o crea tu cuenta</h1><p>Consulta tus pedidos y sigue cada entrega.</p></div>
         <LoginForm nextPath={nextPath} googleError={params.google_error} />
         <p className="auth-switch">Google crea tu cuenta de forma segura en el primer acceso. Con correo, confirmamos primero que sea tuyo.</p>

@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { BRAND_ICON_SRC, BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { api, ApiError, type AuthUser } from "@/lib/api/client";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -114,7 +115,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={shellClass}>
       <aside className="admin-sidebar" id="admin-nav">
-        <Link className="admin-logo" href="/" aria-label="Ir a la tienda"><Image src="/brand/la-rocota-logo-final.png" alt="La Rocota" width={668} height={340} /></Link>
+        <Link className="admin-logo" href="/" aria-label="Ir a la tienda">
+          {collapsed
+            ? <Image className="admin-logo-icon" src={BRAND_ICON_SRC} alt="La Rocota" width={40} height={40} unoptimized />
+            : <BrandLogo />}
+        </Link>
         <button type="button" className="icon-button admin-nav-close" aria-label="Cerrar el menú" onClick={() => setMobileOpen(false)}>
           <X size={20} />
         </button>

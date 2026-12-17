@@ -1,3 +1,4 @@
+import { BRAND_LOGO_SRC } from "@/components/brand-logo";
 import type { ModifierGroup } from "@/lib/api/client";
 
 /** Catalog product shaped for the storefront UI (prices in dollars, resolved image URL). */
@@ -17,4 +18,14 @@ export type StoreProduct = {
   modifierGroups: ModifierGroup[];
 };
 
-export const PRODUCT_PLACEHOLDER = "/brand/la-rocota-logo-final.png";
+export const PRODUCT_PLACEHOLDER = BRAND_LOGO_SRC;
+
+/**
+ * Image for a cart line. Carts live in localStorage and may carry the path of an
+ * older logo file; anything under /brand/ is a placeholder, never a product photo.
+ */
+export function cartItemImage(image: string) {
+  return image.startsWith("/brand/")
+    ? { src: PRODUCT_PLACEHOLDER, className: "brand-cart-placeholder" }
+    : { src: image };
+}
